@@ -36,10 +36,11 @@ dependencies = [
 tradingagents = "cli.main:app"
 
 [tool.setuptools.packages.find]
-include = ["tradingagents*", "cli*"]
+include = ["tradingagents*", "cli*", "copilot_runner*"]
 
 [tool.setuptools.package-data]
 cli = ["static/*"]
+copilot_runner = ["prompts/*.md"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

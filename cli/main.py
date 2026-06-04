@@ -1305,5 +1305,63 @@ def analyze(
     run_analysis(checkpoint=checkpoint)
 
 
+@app.command()
+def copilot(
+    ticker: str = typer.Option(..., "--ticker", "-t",
+                               help="Primary ticker symbol (e.g. NVDA, DSSL.NS, INFY.BO)."),
+    date: str = typer.Option(..., "--date", "-d",
+                             help="Trade date in YYYY-MM-DD format."),
+    fallback: Optional[str] = typer.Option(
+        None, "--fallback", "-f",
+        help="Optional explicit fallback ticker (e.g. DSSL.BO when --ticker DSSL.NS).",
+    ),
+    out: Optional[Path] = typer.Option(
+        None, "--out", "-o",
+        help="Output directory. Default: copilot_runner/out/<TICKER>_<DATE>/.",
+    ),
+    staleness_days: int = typer.Option(
+        7, "--staleness-days",
+        help="Max acceptable gap (days) between trade date and last valid OHLCV bar.",
+    ),
+):
+    """Prepare a Copilot-CLI research bundle (no LLM API key required).
+
+    Fetches yfinance data, computes the same 12 technical indicators the
+    framework uses, and writes a self-contained research folder with:
+    data_pack.md, data_pack.json, manifest.json, runbook.md, ANALYSIS.md.
+
+    Then ask GitHub Copilot CLI (or any Claude/Anthropic chat agent) to
+    'Run the TradingAgents runbook in <folder> and complete ANALYSIS.md.'
+    The chat agent plays every role in the framework (4 analysts, bull +
+    bear researcher, research manager, trader, 3-member risk team,
+    portfolio manager) and writes a final BUY/HOLD/SELL into ANALYSIS.md.
+
+    Validate the result with:
+        python -m copilot_runner.validate_analysis --dir <folder>
+    """
+    from copilot_runner.prepare_research import prepare
+
+    if out is None:
+        safe = ticker.replace(".", "_").replace("/", "_")
+        out_dir = Path(__file__).resolve().parent.parent / "copilot_runner" / "out" / f"{safe}_{date}"
+    else:
+        out_dir = Path(out)
+
+    manifest = prepare(ticker, date, fallback, out_dir, staleness_days)
+
+    console.print()
+    console.print(Panel.fit(
+        f"[bold green]Copilot research bundle ready[/bold green]\n\n"
+        f"Symbol used: [cyan]{manifest['ticker_used']}[/cyan] "
+        f"(requested {manifest['ticker_requested']})\n"
+        f"Data date:   [cyan]{manifest['actual_data_date']}[/cyan] "
+        f"(requested {manifest['trade_date_requested']})\n\n"
+        f"Folder: [yellow]{out_dir}[/yellow]\n\n"
+        f"[dim]Next: in your GitHub Copilot CLI session, ask:[/dim]\n"
+        f'  "Run the TradingAgents runbook in {out_dir} and complete ANALYSIS.md."',
+        title="tradingagents copilot",
+    ))
+
+
 if __name__ == "__main__":
     app()

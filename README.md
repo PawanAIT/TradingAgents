@@ -187,6 +187,34 @@ TradingAgents works with any market Yahoo Finance covers, using the exchange-suf
 
 An interface will appear showing results as they load, letting you track the agent's progress as it runs.
 
+### Copilot CLI mode (no API key required)
+
+If you want to run a TradingAgents-style research without paying for any LLM provider, the repo ships with a **Copilot CLI mode** that uses the local data layer (yfinance + the same 12 technical indicators the framework computes) and lets a chat agent — GitHub Copilot CLI, Claude Code, etc. — play every internal role (4 analysts, bull/bear researchers, research manager, trader, 3-member risk team, portfolio manager).
+
+```bash
+# 1. Prepare a research bundle (no API key needed)
+tradingagents copilot --ticker NVDA --date 2026-05-06
+# Indian stocks: tradingagents copilot --ticker DSSL.NS --fallback DSSL.BO --date 2026-05-06
+
+# 2. In your Copilot CLI / Claude Code session opened in this repo, ask:
+#    "Run the TradingAgents runbook in copilot_runner/out/NVDA_2026-05-06 and complete ANALYSIS.md."
+#    The repo-root AGENTS.md tells the agent the exact procedure.
+
+# 3. Validate completeness:
+python -m copilot_runner.validate_analysis --dir copilot_runner/out/NVDA_2026-05-06
+```
+
+The output folder contains:
+
+| File | Purpose |
+| --- | --- |
+| `data_pack.md` / `data_pack.json` | Price summary, fundamentals, indicators, news |
+| `manifest.json` | Symbol/date resolution metadata (handles NSE/BSE fallback, staleness) |
+| `runbook.md` | All 12 role prompts inlined for the chat agent |
+| `ANALYSIS.md` | Completion-checklist template the chat agent fills in |
+
+See [`AGENTS.md`](AGENTS.md) for the full procedure the chat agent follows.
+
 <p align="center">
   <img src="assets/cli/cli_news.png" width="100%" style="display: inline-block; margin: 0 2%;">
 </p>

@@ -221,3 +221,11 @@ __marimo__/
 # Enterprise env file (secrets) and generated run reports
 .env.enterprise
 reports/
+
+# Copilot runner generated outputs
+copilot_runner/out/
+
+# Local-only fetch caches (screener.in HTML, NSE quotes, concall PDFs, etc.)
+# Per AGENTS.md these are shared caches between the super-investor and
+# top-mcap pipelines; they are large (multi-GB) and should never be committed.
+data/
